@@ -1,0 +1,917 @@
+\<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Blood-Brain Barrier (BBB) Nanoparticle Translocator Engine</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-base: #02050e;
+            --bg-panel: #091124;
+            --bg-well: #050a17;
+            --border-glow: rgba(0, 229, 255, 0.25);
+            --border-dim: rgba(255, 255, 255, 0.06);
+            
+            --laser-blue: #00E5FF;
+            --plasma-purple: #A855F7;
+            --sys-green: #10B981;
+            --critical-red: #EF4444;
+            --gold-warning: #F59E0B;
+            
+            --txt-main: #F8FAFC;
+            --txt-sub: #94A3B8;
+            
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-base);
+            font-family: var(--font-main);
+            color: var(--txt-main);
+        }
+
+        .lab-container {
+            display: grid;
+            grid-template-columns: 460px 1fr;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Control Deck Sidebar Panel */
+        .control-sidebar {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-dim);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 15px 0 40px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+
+        .scrollable-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .panel-title-block {
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 1rem;
+        }
+
+        .panel-title-block h1 {
+            font-family: var(--font-code);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--laser-blue);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .panel-title-block p {
+            font-size: 0.62rem;
+            color: var(--txt-sub);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 0.3rem;
+        }
+
+        .section-heading {
+            font-family: var(--font-code);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--txt-sub);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .deck-well {
+            background: var(--bg-well);
+            border: 1px solid var(--border-dim);
+            border-radius: 6px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        /* Functionalization Grid Toggles */
+        .functionalization-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+        }
+
+        .ligand-toggle-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-dim);
+            border-radius: 4px;
+            color: var(--txt-sub);
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.75rem 0.5rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .ligand-toggle-btn i {
+            font-size: 0.9rem;
+            color: var(--txt-sub);
+        }
+
+        .ligand-toggle-btn:hover {
+            border-color: rgba(0, 229, 255, 0.4);
+            color: #fff;
+        }
+
+        .ligand-toggle-btn.selected-ligand {
+            background: rgba(0, 229, 255, 0.08);
+            border-color: var(--laser-blue);
+            color: var(--laser-blue);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.15);
+        }
+
+        .ligand-toggle-btn.selected-ligand i {
+            color: var(--laser-blue);
+        }
+
+        /* Flight System Controls */
+        .navigation-axis-ui {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 0.5rem;
+            max-width: 240px;
+            margin: 0 auto;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-dim);
+            border-radius: 4px;
+            color: #fff;
+            padding: 0.75rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            border-color: var(--laser-blue);
+            background: rgba(0, 229, 255, 0.05);
+        }
+
+        .nav-btn:active:not(:disabled) {
+            background: var(--laser-blue);
+            color: #000;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+
+        .action-trigger-btn {
+            background: linear-gradient(135deg, #0284c7, #00e5ff);
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.85rem;
+            width: 100%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .action-trigger-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 229, 255, 0.4);
+        }
+
+        .action-trigger-btn:disabled {
+            background: #1e293b;
+            color: var(--txt-sub);
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        /* Real-Time Terminal Output Feed */
+        .terminal-stream-box {
+            background: #02050b;
+            border: 1px solid var(--border-dim);
+            border-radius: 4px;
+            padding: 0.8rem;
+            font-family: var(--font-code);
+            font-size: 0.68rem;
+            color: #add1ff;
+            min-height: 85px;
+            max-height: 115px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+
+        /* Dynamic Visual Telemetry Bar */
+        .telemetry-row {
+            background: rgba(4, 8, 18, 0.6);
+            border: 1px solid rgba(255,255,255,0.01);
+            padding: 0.6rem 0.8rem;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+        }
+
+        .telemetry-row span:first-child { color: var(--txt-sub); }
+        .telemetry-val { font-weight: 700; color: var(--laser-blue); }
+        .telemetry-val.success { color: var(--sys-green); }
+        .telemetry-val.warning { color: var(--gold-warning); }
+
+        /* Graphics Simulation Viewport Frame */
+        .viewport-frame {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #010307;
+        }
+
+        #webgl-canvas-mount {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Fixed HUD Overhead Overlay Banner */
+        .hud-banner-header {
+            position: absolute;
+            top: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(11, 19, 41, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-dim);
+            border-radius: 4px;
+            padding: 0.6rem 1.5rem;
+            font-family: var(--font-code);
+            font-size: 0.68rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            z-index: 100;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .hud-status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--gold-warning);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--gold-warning);
+        }
+        .hud-status-dot.active {
+            background: var(--sys-green);
+            box-shadow: 0 0 10px var(--sys-green);
+        }
+        .hud-status-dot.translocating {
+            background: var(--plasma-purple);
+            box-shadow: 0 0 12px var(--plasma-purple);
+            animation: pulseFade 0.6s infinite alternate;
+        }
+
+        /* Peripheral Informational Label Systems (Guarantees zero-blocking view) */
+        #peripheral-label-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .peripheral-panel-left, .peripheral-panel-right {
+            position: absolute;
+            top: 5%;
+            bottom: 5%;
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .peripheral-panel-left { left: 20px; }
+        .peripheral-panel-right { right: 20px; }
+
+        .anatomical-label-card {
+            background: rgba(5, 10, 22, 0.96);
+            border-left: 3px solid var(--laser-blue);
+            border-top: 1px solid var(--border-dim);
+            border-right: 1px solid var(--border-dim);
+            border-bottom: 1px solid var(--border-dim);
+            padding: 0.5rem 0.75rem;
+            border-radius: 0 4px 4px 0;
+            font-family: var(--font-code);
+            font-size: 0.64rem;
+            color: var(--laser-blue);
+            font-weight: 700;
+            text-transform: uppercase;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.85);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .anatomical-label-card.purple-theme {
+            border-left-color: var(--plasma-purple);
+            color: var(--plasma-purple);
+        }
+        .anatomical-label-card.green-theme {
+            border-left-color: var(--sys-green);
+            color: var(--sys-green);
+        }
+        .anatomical-label-card span {
+            font-family: var(--font-main); font-size: 0.56rem;
+            color: var(--txt-sub); font-weight: 400; text-transform: none;
+            line-height: 1.3;
+        }
+
+        #vector-overlay-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        @keyframes pulseFade {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lab-container">
+        
+        <div class="control-sidebar">
+            <div class="scrollable-content">
+                
+                <div class="panel-title-block">
+                    <h1><i class="fa-solid fa-microchip"></i> BBB TRANSLOCATOR v2</h1>
+                    <p>High-Fidelity Pharmacology Mapping Environment</p>
+                </div>
+
+                <div>
+                    <div class="section-heading"><i class="fa-solid fa-atom"></i> 1. Surface Functionalization Deck</div>
+                    <div class="deck-well">
+                        <div class="functionalization-grid">
+                            <button class="ligand-toggle-btn" id="btn-ligand-tf" onclick="selectSurfaceLigand('Transferrin')">
+                                <i class="fa-solid fa-circle-nodes"></i>
+                                <span>Transferrin</span>
+                            </button>
+                            <button class="ligand-toggle-btn" id="btn-ligand-lrp" onclick="selectSurfaceLigand('LRP1 Receptor')">
+                                <i class="fa-solid fa-dna"></i>
+                                <span>LRP1 Ligand</span>
+                            </button>
+                        </div>
+                        <div style="font-size: 0.58rem; color: var(--txt-sub); line-height: 1.3; text-align: center;">
+                            Select a surface molecular ligand configuration to match targeting endothelial receptors lining brain capillaries.
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-heading"><i class="fa-solid fa-compass"></i> 2. Transmembrane Navigation</div>
+                    <div class="deck-well">
+                        <div class="navigation-axis-ui">
+                            <div></div>
+                            <button class="nav-btn" id="nav-up" onclick="steerNanoparticle('up')" title="Move Up"><i class="fa-solid fa-chevron-up"></i></button>
+                            <div></div>
+                            <button class="nav-btn" id="nav-left" onclick="steerNanoparticle('left')" title="Move Left"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button class="nav-btn" id="nav-down" onclick="steerNanoparticle('down')" title="Move Down"><i class="fa-solid fa-chevron-down"></i></button>
+                            <button class="nav-btn" id="nav-right" onclick="steerNanoparticle('right')" title="Move Right"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <div style="font-size: 0.58rem; color: var(--txt-sub); line-height: 1.3; text-align: center; margin-top: 0.2rem;">
+                            Guide the structural positioning coordinate of your liposomal vector toward a matching receptor docking point.
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-heading"><i class="fa-solid fa-circle-play"></i> 3. Transcytosis Processing</div>
+                    <div class="deck-well">
+                        <button class="action-trigger-btn" id="btn-dock" onclick="attemptReceptorTranscytosis()" disabled>
+                            <i class="fa-solid fa-key"></i> INITIATE RECEPTOR DOCKING
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-heading"><i class="fa-solid fa-terminal"></i> Telemetry Log Feed</div>
+                    <div class="terminal-stream-box" id="lab-logger">
+                        System calibrated. Choose a surface ligand targeting protocol within the Functionalization Deck to assemble the liposomal core layer.
+                    </div>
+                </div>
+
+                <div class="telemetry-dashboard-footer" style="margin-top:auto; display:flex; flex-direction:column; gap:0.4rem;">
+                    <div class="telemetry-row">
+                        <span>Active Vector Profile</span>
+                        <span class="telemetry-val" id="tel-profile">UNCOATED LIPOSOME</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span>Endothelial Proximity Distance</span>
+                        <span class="telemetry-val" id="tel-distance">3.45 μm</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span>Tight Junction Integrity</span>
+                        <span class="telemetry-val success" id="tel-integrity">100% UNBROKEN</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="viewport-frame">
+            <div class="hud-banner-header">
+                <div class="hud-status-dot" id="hud-indicator-node"></div>
+                <span id="hud-status-string">AWAITING SURFACE LIGAND MOLECULAR ASSEMBLY</span>
+            </div>
+
+            <svg id="vector-overlay-canvas"></svg>
+
+            <div id="webgl-canvas-mount"></div>
+
+            <div id="peripheral-label-overlay">
+                
+                <div class="peripheral-panel-left">
+                    <div class="anatomical-label-card" id="lbl-luminal-mem">
+                        Luminal Plasma Membrane
+                        <span>The apical boundary layer facing circulating blood inside the vessel space.</span>
+                    </div>
+                    <div class="anatomical-label-card" id="lbl-endo-wall">
+                        Endothelial Cytoplasm
+                        <span>The interior dense fluid matrix supporting intracellular transcytosis vesicles.</span>
+                    </div>
+                    <div class="anatomical-label-card" id="lbl-abluminal-mem">
+                        Abluminal Plasma Membrane
+                        <span>The basal boundary layer facing away from blood toward brain tissue.</span>
+                    </div>
+                    <div class="anatomical-label-card" id="lbl-tight-junc">
+                        Intercellular Tight Junctions
+                        <span>Claudin and occludin arrays that physically fuse adjacent vascular endothelial cells.</span>
+                    </div>
+                </div>
+
+                <div class="peripheral-panel-right">
+                    <div class="anatomical-label-card green-theme" id="lbl-nano-core">
+                        Liposomal Vector Payload
+                        <span>Engineered phospholipid capsule holding therapeutic crystal sequences inside.</span>
+                    </div>
+                    <div class="anatomical-label-card" id="lbl-receptors">
+                        Endothelial Receptor Arrays
+                        <span>Transmembrane macro-complex targets welcoming ligand-mediated endocytosis.</span>
+                    </div>
+                    <div class="anatomical-label-card purple-theme" id="lbl-basement-mem">
+                        Basement Membrane (ECM)
+                        <span>Extracellular matrix protein mesh providing critical layout support.</span>
+                    </div>
+                    <div class="anatomical-label-card purple-theme" id="lbl-astro-feet">
+                        Astrocytic End-Feet Lining
+                        <span>Astrocytic processes wrapping around the vessel to structurally sustain the barrier.</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * 1. Three.js High-Performance Simulation Setup
+         */
+        const mountPoint = document.getElementById('webgl-canvas-mount');
+        const linesCanvas = document.getElementById('vector-overlay-canvas');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x02050b);
+        scene.fog = new THREE.FogExp2(0x02050b, 0.08);
+
+        let width = mountPoint.clientWidth;
+        let height = mountPoint.clientHeight;
+
+        const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
+        camera.position.set(0, 0, 8.5);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        mountPoint.appendChild(renderer.domElement);
+
+        // Core Ambient and Target Directed Lighting Complexes
+        scene.add(new THREE.AmbientLight(0x1e293b, 3.5));
+        const ultravioletSpot = new THREE.PointLight(0xA855F7, 6, 20); ultravioletSpot.position.set(-5, 4, 3); scene.add(ultravioletSpot);
+        const cyanSpot = new THREE.PointLight(0x00E5FF, 5, 20); cyanSpot.position.set(5, -4, 4); scene.add(cyanSpot);
+
+        // Parent coordinate system container for rotation dynamics
+        const microenvironmentGroup = new THREE.Group();
+        scene.add(microenvironmentGroup);
+
+        /**
+         * 2. Anatomical Element Structural Construction
+         */
+        // Endothelial Base Cytoplasm Core Mesh
+        const endoCytoplasmGeo = new THREE.BoxGeometry(10, 0.8, 3.5);
+        const endoCytoplasmMat = new THREE.MeshStandardMaterial({
+            color: 0x1e3a8a, roughness: 0.5, transparent: true, opacity: 0.4
+        });
+        const endoCytoplasmMesh = new THREE.Mesh(endoCytoplasmGeo, endoCytoplasmMat);
+        endoCytoplasmMesh.position.set(0, 1.5, -0.5);
+        microenvironmentGroup.add(endoCytoplasmMesh);
+
+        // Apical / Luminal Plasma Border Plate
+        const borderPlateGeo = new THREE.BoxGeometry(10, 0.04, 3.5);
+        const luminalMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.7 });
+        const luminalBorderMesh = new THREE.Mesh(borderPlateGeo, luminalMat);
+        luminalBorderMesh.position.set(0, 1.1, -0.5);
+        microenvironmentGroup.add(luminalBorderMesh);
+
+        // Basal / Abluminal Plasma Border Plate
+        const abluminalMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.7 });
+        const abluminalBorderMesh = new THREE.Mesh(borderPlateGeo, abluminalMat);
+        abluminalBorderMesh.position.set(0, 1.9, -0.5);
+        microenvironmentGroup.add(abluminalBorderMesh);
+
+        // Tight Junction Complexes
+        const tightJunctionGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.8, 16);
+        const tightJunctionMat = new THREE.MeshStandardMaterial({ color: 0xEF4444, metalness: 0.3 });
+        const junctionL = new THREE.Mesh(tightJunctionGeo, tightJunctionMat);
+        junctionL.position.set(-3.2, 1.5, 0.2);
+        microenvironmentGroup.add(junctionL);
+        const junctionR = junctionL.clone();
+        junctionR.position.set(3.2, 1.5, 0.2);
+        microenvironmentGroup.add(junctionR);
+
+        // Basement Membrane Protein Mesh Layer
+        const baseMemGeo = new THREE.BoxGeometry(10, 0.08, 3.5);
+        const baseMemMat = new THREE.MeshStandardMaterial({ color: 0x475569, transparent: true, opacity: 0.6, wireframe: true });
+        const baseMemMesh = new THREE.Mesh(baseMemGeo, baseMemMat);
+        baseMemMesh.position.set(0, 2.05, -0.5);
+        microenvironmentGroup.add(baseMemMesh);
+
+        // Astrocytic End-Feet Protection Plates
+        const astroFootGeo = new THREE.SphereGeometry(0.5, 16, 16);
+        astroFootGeo.scale(1.5, 0.2, 1.0);
+        const astroFootMat = new THREE.MeshStandardMaterial({ color: 0x6b21a8, transparent: true, opacity: 0.5 });
+        const astroFootLeft = new THREE.Mesh(astroFootGeo, astroFootMat);
+        astroFootLeft.position.set(-2.0, 2.2, -0.5);
+        microenvironmentGroup.add(astroFootLeft);
+        const astroFootRight = astroFootLeft.clone();
+        astroFootRight.position.set(2.0, 2.2, -0.5);
+        microenvironmentGroup.add(astroFootRight);
+
+        // Receptor Targets Layout
+        const receptorDockGroup = new THREE.Group();
+        receptorDockGroup.position.set(0, 1.1, 0);
+        microenvironmentGroup.add(receptorDockGroup);
+
+        const receptorBaseGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.2, 12);
+        const receptorBaseMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8 });
+        const receptorPocketGeo = new THREE.SphereGeometry(0.1, 12, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+
+        // Transferrin Receptor Node Layout
+        const leftRecGroup = new THREE.Group(); leftRecGroup.position.set(-1.2, 0, 0);
+        const rBaseL = new THREE.Mesh(receptorBaseGeo, receptorBaseMat); rBaseL.position.y = -0.1; leftRecGroup.add(rBaseL);
+        const rPocketL = new THREE.Mesh(receptorPocketGeo, new THREE.MeshStandardMaterial({ color: 0xF59E0B, metalness: 0.4 })); rPocketL.rotation.x = Math.PI; leftRecGroup.add(rPocketL);
+        receptorDockGroup.add(leftRecGroup);
+
+        // LRP1 Receptor Node Layout
+        const rightRecGroup = new THREE.Group(); rightRecGroup.position.set(1.2, 0, 0);
+        const rBaseR = new THREE.Mesh(receptorBaseGeo, receptorBaseMat); rBaseR.position.y = -0.1; rightRecGroup.add(rBaseR);
+        const rPocketR = new THREE.Mesh(receptorPocketGeo, new THREE.MeshStandardMaterial({ color: 0xA855F7, metalness: 0.4 })); rPocketR.rotation.x = Math.PI; rightRecGroup.add(rPocketR);
+        receptorDockGroup.add(rightRecGroup);
+
+        /**
+         * 3. Liposomal Nanoparticle Core Architecture
+         */
+        const nanoparticleMainNode = new THREE.Group();
+        nanoparticleMainNode.position.set(0, -1.5, 0);
+        microenvironmentGroup.add(nanoparticleMainNode);
+
+        const liposomeLipidGeo = new THREE.SphereGeometry(0.48, 32, 32);
+        const liposomeLipidMat = new THREE.MeshStandardMaterial({
+            color: 0x0ea5e9, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.85
+        });
+        const liposomeCoreMesh = new THREE.Mesh(liposomeLipidGeo, liposomeLipidMat);
+        nanoparticleMainNode.add(liposomeCoreMesh);
+
+        const payloadMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), new THREE.MeshStandardMaterial({ color: 0x10B981, emissive: 0x047857 }));
+        nanoparticleMainNode.add(payloadMesh);
+
+        const externalLigandSpikesGroup = new THREE.Group();
+        nanoparticleMainNode.add(externalLigandSpikesGroup);
+
+        /**
+         * 4. Biochemical Experimental Logic Simulation Engines
+         */
+        let chosenSurfaceLigandName = "";
+        let translocationOperationActive = false;
+        const gridBoundLimits = { xMin: -3.5, xMax: 3.5, yMin: -2.2, yMax: 0.6 };
+
+        function selectSurfaceLigand(ligandTypeString) {
+            if (translocationOperationActive) return;
+            chosenSurfaceLigandName = ligandTypeString;
+            
+            document.getElementById('btn-ligand-tf').classList.remove('selected-ligand');
+            document.getElementById('btn-ligand-lrp').classList.remove('selected-ligand');
+            
+            while(externalLigandSpikesGroup.children.length > 0) { 
+                externalLigandSpikesGroup.remove(externalLigandSpikesGroup.children[0]); 
+            }
+
+            const spikeStemGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.12, 8);
+            const spikeTipGeo = new THREE.SphereGeometry(0.05, 8, 8);
+            let structuralThemeColor = 0xF59E0B;
+
+            if (ligandTypeString === 'Transferrin') {
+                document.getElementById('btn-ligand-tf').classList.add('selected-ligand');
+                document.getElementById('tel-profile').innerText = "TF-FUNCTIONALIZED LIPOSOME";
+                document.getElementById('lab-logger').innerHTML = "[SYSTEM] Liposomal system functionalized with Transferrin vectors. Locked target to Luminal Transferrin Receptor paths.";
+            } else {
+                document.getElementById('btn-ligand-lrp').classList.add('selected-ligand');
+                document.getElementById('tel-profile').innerText = "LRP1-FUNCTIONALIZED LIPOSOME";
+                structuralThemeColor = 0xA855F7;
+                document.getElementById('lab-logger').innerHTML = "[SYSTEM] Liposomal system coated with LRP1 functionalized ligands. Alignment verified.";
+            }
+
+            const spikeTipMat = new THREE.MeshStandardMaterial({ color: structuralThemeColor });
+            const spikeStemMat = new THREE.MeshStandardMaterial({ color: 0xcccccc });
+
+            for (let i = 0; i < 20; i++) {
+                const polarAnglePhi = Math.acos(Math.random() * 2 - 1);
+                const azimuthalAngleTheta = Math.random() * Math.PI * 2;
+                
+                const placementSpikeGroup = new THREE.Group();
+                placementSpikeGroup.position.set(
+                    0.48 * Math.sin(polarAnglePhi) * Math.cos(azimuthalAngleTheta),
+                    0.48 * Math.sin(polarAnglePhi) * Math.sin(azimuthalAngleTheta),
+                    0.48 * Math.cos(polarAnglePhi)
+                );
+                placementSpikeGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), placementSpikeGroup.position.clone().normalize());
+                
+                const stem = new THREE.Mesh(spikeStemGeo, spikeStemMat); stem.position.y = 0.06; placementSpikeGroup.add(stem);
+                const tip = new THREE.Mesh(spikeTipGeo, spikeTipMat); tip.position.y = 0.12; placementSpikeGroup.add(tip);
+                externalLigandSpikesGroup.add(placementSpikeGroup);
+            }
+
+            document.getElementById('btn-dock').disabled = false;
+            document.getElementById('hud-status-string').innerText = "SURFACE LIGANDS COMBINED // DISPATCH PARTICLE CLOSER TO TARGET ARRAYS";
+            document.getElementById('hud-indicator-node').className = "hud-status-dot active";
+            updateLiveDistanceTelemetry();
+        }
+
+        function steerNanoparticle(directionMotionKey) {
+            if (translocationOperationActive) return;
+            
+            const strideStepIncrement = 0.35;
+            let targetCoordX = nanoparticleMainNode.position.x;
+            let targetCoordY = nanoparticleMainNode.position.y;
+
+            switch (directionMotionKey) {
+                case 'up': targetCoordY = Math.min(gridBoundLimits.yMax, targetCoordY + strideStepIncrement); break;
+                case 'down': targetCoordY = Math.max(gridBoundLimits.yMin, targetCoordY - strideStepIncrement); break;
+                case 'left': targetCoordX = Math.max(gridBoundLimits.xMin, targetCoordX - strideStepIncrement); break;
+                case 'right': targetCoordX = Math.min(gridBoundLimits.xMax, targetCoordX + strideStepIncrement); break;
+            }
+
+            gsap.to(nanoparticleMainNode.position, {
+                x: targetCoordX,
+                y: targetCoordY,
+                duration: 0.2,
+                onUpdate: () => { updateLiveDistanceTelemetry(); }
+            });
+        }
+
+        function updateLiveDistanceTelemetry() {
+            let activeReceptorTargetX = (chosenSurfaceLigandName === 'Transferrin') ? -1.2 : 1.2;
+            let activeReceptorTargetY = 1.1;
+
+            let linearDistanceX = nanoparticleMainNode.position.x - activeReceptorTargetX;
+            let linearDistanceY = nanoparticleMainNode.position.y - activeReceptorTargetY;
+            let absoluteHypotenuseMicrons = Math.sqrt(linearDistanceX * linearDistanceX + linearDistanceY * linearDistanceY);
+
+            document.getElementById('tel-distance').innerText = `${absoluteHypotenuseMicrons.toFixed(2)} μm`;
+            document.getElementById('tel-distance').className = (absoluteHypotenuseMicrons < 0.6) ? "telemetry-val success" : "telemetry-val";
+        }
+
+        function attemptReceptorTranscytosis() {
+            if (translocationOperationActive || chosenSurfaceLigandName === "") return;
+
+            let alignedTargetCoordX = (chosenSurfaceLigandName === 'Transferrin') ? -1.2 : 1.2;
+            if (Math.abs(nanoparticleMainNode.position.x - alignedTargetCoordX) > 0.5 || nanoparticleMainNode.position.y < 0.1) {
+                document.getElementById('lab-logger').innerHTML = `<span style="color:var(--critical-red);">[ALIGNMENT ERROR] Docking rejected. Align the particle directly underneath the matching active receptor station layout first.</span>`;
+                return;
+            }
+
+            translocationOperationActive = true;
+            document.getElementById('btn-dock').disabled = true;
+            document.getElementById('nav-up').disabled = document.getElementById('nav-down').disabled = 
+            document.getElementById('nav-left').disabled = document.getElementById('nav-right').disabled = true;
+
+            document.getElementById('hud-status-string').innerText = "RECEPTOR-MEDIATED TRANSCYTOSIS PROCEEDING";
+            document.getElementById('hud-indicator-node').className = "hud-status-dot translocating";
+            document.getElementById('lab-logger').innerHTML = "[DOCKING ENGAGED] Receptors bound safely. Invaginating luminal membrane wall architecture...";
+
+            const timeline = gsap.timeline();
+
+            timeline.to(nanoparticleMainNode.position, { x: alignedTargetCoordX, y: 1.0, duration: 0.8 });
+            timeline.to(nanoparticleMainNode.position, {
+                y: 2.6,
+                duration: 2.5,
+                onStart: () => { document.getElementById('lab-logger').innerHTML = "[TRANSIT] Crossing interior endothelial cytoplasm without disruption of localized tight junction bands."; },
+                onUpdate: () => { liposomeLipidMat.opacity = 0.3 + 0.5 * (1.0 - ((nanoparticleMainNode.position.y - 1.0) / 1.6)); }
+            });
+            timeline.to(nanoparticleMainNode.position, {
+                y: 3.4,
+                duration: 1.0,
+                onComplete: () => {
+                    document.getElementById('lab-logger').innerHTML = `<span style="color:var(--sys-green);">[COMPLETED] Translocation successful. Core passed glial limitans layout without damage to blood-brain barrier.</span>`;
+                    document.getElementById('hud-status-string').innerText = "PARENCHYMA PENETRATION COMPLETE";
+                    document.getElementById('hud-indicator-node').className = "hud-status-dot active";
+                    setTimeout(resetSimulationLabEnvironment, 5000);
+                }
+            });
+        }
+
+        function resetSimulationLabEnvironment() {
+            nanoparticleMainNode.position.set(0, -1.5, 0);
+            liposomeLipidMat.opacity = 0.85;
+            translocationOperationActive = false;
+            chosenSurfaceLigandName = "";
+            document.getElementById('btn-ligand-tf').classList.remove('selected-ligand');
+            document.getElementById('btn-ligand-lrp').classList.remove('selected-ligand');
+            document.getElementById('btn-dock').disabled = true;
+            document.getElementById('nav-up').disabled = document.getElementById('nav-down').disabled = 
+            document.getElementById('nav-left').disabled = document.getElementById('nav-right').disabled = false;
+            while(externalLigandSpikesGroup.children.length > 0) { externalLigandSpikesGroup.remove(externalLigandSpikesGroup.children[0]); }
+            document.getElementById('tel-profile').innerText = "UNCOATED LIPOSOME";
+            document.getElementById('tel-distance').innerText = "3.45 μm";
+            document.getElementById('hud-status-string').innerText = "AWAITING SURFACE LIGAND MOLECULAR ASSEMBLY";
+            document.getElementById('hud-indicator-node').className = "hud-status-dot";
+            document.getElementById('lab-logger').innerHTML = "System calibrated. Choose a surface ligand targeting protocol within the Functionalization Deck to assemble the liposomal core layer.";
+        }
+
+        /**
+         * 5. Peripheral Tracking Informational Label Overlays System (Keeps Center View Clear)
+         */
+        const textProjectionVector = new THREE.Vector3();
+        
+        function coordinateOverlayLinesSyncLoop() {
+            const architecturalPointMap = [
+                { id: 'lbl-luminal-mem', pos: new THREE.Vector3(-2.0, 1.1, -0.5) },
+                { id: 'lbl-endo-wall', pos: new THREE.Vector3(-3.5, 1.5, -0.5) },
+                { id: 'lbl-abluminal-mem', pos: new THREE.Vector3(-2.0, 1.9, -0.5) },
+                { id: 'lbl-tight-junc', pos: new THREE.Vector3(-3.2, 1.5, 0.2) },
+                { id: 'lbl-nano-core', pos: nanoparticleMainNode.position },
+                { id: 'lbl-receptors', pos: new THREE.Vector3(1.2, 1.1, 0) },
+                { id: 'lbl-basement-mem', pos: new THREE.Vector3(0, 2.05, -0.5) },
+                { id: 'lbl-astro-feet', pos: new THREE.Vector3(2.0, 2.2, -0.5) }
+            ];
+
+            linesCanvas.innerHTML = '';
+
+            architecturalPointMap.forEach(config => {
+                textProjectionVector.copy(config.pos);
+                if (config.id !== 'lbl-nano-core') {
+                    textProjectionVector.applyMatrix4(microenvironmentGroup.matrixWorld);
+                } else {
+                    textProjectionVector.applyMatrix4(nanoparticleMainNode.matrixWorld);
+                }
+                textProjectionVector.project(camera);
+                
+                let targetScreenX = (textProjectionVector.x * 0.5 + 0.5) * width;
+                let targetScreenY = (textProjectionVector.y * -0.5 + 0.5) * height;
+
+                const domCardNode = document.getElementById(config.id);
+                if (!domCardNode) return;
+                
+                const elementBounds = domCardNode.getBoundingClientRect();
+                const containerViewportBounds = mountPoint.getBoundingClientRect();
+
+                let sidebarAnchorPointX = elementBounds.left - containerViewportBounds.left;
+                let sidebarAnchorPointY = (elementBounds.top - containerViewportBounds.top) + (elementBounds.height / 2);
+
+                if (domCardNode.closest('.peripheral-panel-right')) {
+                    sidebarAnchorPointX = elementBounds.left - containerViewportBounds.left;
+                } else {
+                    sidebarAnchorPointX = elementBounds.right - containerViewportBounds.left;
+                }
+
+                const lineCurveNode = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const pathDataString = `M ${sidebarAnchorPointX} ${sidebarAnchorPointY} Q ${(sidebarAnchorPointX + targetScreenX)/2} ${sidebarAnchorPointY}, ${targetScreenX} ${targetScreenY}`;
+                
+                lineCurveNode.setAttribute('d', pathDataString);
+                lineCurveNode.setAttribute('stroke', config.id.includes('astro') || config.id.includes('basement') ? 'rgba(168, 85, 247, 0.35)' : (config.id.includes('nano') ? 'rgba(16, 185, 129, 0.4)' : 'rgba(0, 229, 255, 0.3)'));
+                lineCurveNode.setAttribute('stroke-width', '1');
+                lineCurveNode.setAttribute('fill', 'none');
+                lineCurveNode.setAttribute('stroke-dasharray', '4,3');
+                linesCanvas.appendChild(lineCurveNode);
+
+                const endTargetDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                endTargetDot.setAttribute('cx', targetScreenX);
+                endTargetDot.setAttribute('cy', targetScreenY);
+                endTargetDot.setAttribute('r', '3');
+                endTargetDot.setAttribute('fill', config.id.includes('astro') || config.id.includes('basement') ? '#A855F7' : (config.id.includes('nano') ? '#10B981' : '#00E5FF'));
+                linesCanvas.appendChild(endTargetDot);
+            });
+        }
+
+        /**
+         * 6. Frame Animation Rendering Engine Loop
+         */
+        const timelineClock = new THREE.Clock();
+
+        function renderEngineTickerLoop() {
+            requestAnimationFrame(renderEngineTickerLoop);
+            const totalElapsedSeconds = timelineClock.getElapsedTime();
+
+            payloadMesh.rotation.x += 0.015;
+            payloadMesh.rotation.y += 0.02;
+
+            if (!translocationOperationActive) {
+                nanoparticleMainNode.position.y += Math.sin(totalElapsedSeconds * 2.5) * 0.002;
+                nanoparticleMainNode.rotation.y = Math.sin(totalElapsedSeconds * 0.4) * 0.12;
+            } else {
+                nanoparticleMainNode.rotation.y += 0.04;
+            }
+
+            microenvironmentGroup.rotation.y = Math.sin(totalElapsedSeconds * 0.08) * 0.05;
+
+            coordinateOverlayLinesSyncLoop();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            width = mountPoint.clientWidth;
+            height = mountPoint.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        });
+
+        renderEngineTickerLoop();
+    </script>
+</body>
+</html>
